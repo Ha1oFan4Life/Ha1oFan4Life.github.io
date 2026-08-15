@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Review — Lilith Nyx</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><strong>Lilith Nyx</strong> · CS 499 ePortfolio</a>
+    <div class="nav-links">
+      <a href="index.html">Self-Assessment</a>
+      <a href="software-design.html">Software Design</a>
+      <a href="algorithms.html">Algorithms</a>
+      <a href="databases.html">Databases</a>
+      <a href="code-review.html" class="active">Code Review</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <p class="eyebrow">Milestone One</p>
+    <h1 class="hero-title">Informal Code Review</h1>
+    <p class="hero-dek">A screencast walkthrough of all three artifacts in their original state, recorded before any enhancement work began — structure and documentation, variables and logic, and defensive programming, for an audience of peers or a manager.</p>
+  </div>
+</header>
+
+<main>
+  <!--
+    REPLACE THIS BLOCK once the video is uploaded to YouTube (unlisted is fine).
+    Swap the src below for the real embed URL: https://www.youtube.com/embed/VIDEO_ID
+  -->
+  <div class="callout">
+    <p class="kicker" style="margin-bottom:6px;">Video</p>
+    <p style="margin-bottom:0;">Code review recording — link goes here once uploaded to YouTube. Replace this callout with an <span class="code-inline">&lt;iframe&gt;</span> embed or a direct link before the final submission.</p>
+  </div>
+
+  <h2>Approach</h2>
+  <p>Code review is the practice of systematically examining source code, usually before or shortly after it is considered complete, to find defects, verify that the implementation matches the original design, and check consistency with coding and style standards. It matters because most bugs are far cheaper to catch on paper or on a screen than after they reach production, and a second set of eyes catches logic errors, security gaps, and readability problems the original author is usually too close to the code to see.</p>
+  <p>I recorded this review with OBS Studio, which captures screen and narration without a time limit or watermark and exports straight to a video file. The outline follows the same checklist categories, in order, for each artifact:</p>
+  <ul class="plain">
+    <li><strong>Travlr Getaways (Express API + Angular admin SPA)</strong> — structure and documentation first (module boundaries, comment consistency, REST route naming), then variables, arithmetic operations, loops and branches, finishing with defensive programming: input validation on the API routes and how the (at-the-time nonexistent) auth layer would need to handle failure states.</li>
+    <li><strong>Pirate maze deep Q-learning agent (CS 370)</strong> — the same checklist, weighted toward arithmetic operations and loops, since that is where the reward calculation and epsilon-greedy exploration logic lives, flagging hardcoded hyperparameters that should be pulled into named constants.</li>
+  </ul>
+  <p>For each artifact, the script covers a short introduction of what the code is supposed to do, a checklist walkthrough with specific line references, and a closing summary that ties into the enhancement approved in the Module One plan — so the review flows into justifying the planned enhancement rather than feeling like a separate deliverable.</p>
+
+  <h2>Non-negotiable review practices</h2>
+  <p>The practices treated as non-negotiable in this review: confirming the code actually implements the original design, removing dead code and leftover test stubs, replacing magic numbers with named constants, and making sure variable names are descriptive enough that comments become almost unnecessary. Defensive programming checks — validating array bounds, testing for divide-by-zero, closing files and connections properly — matter just as much, especially in code that touches a live database or a public API.</p>
+
+  <div class="link-row">
+    <a class="pill-link" href="software-design.html">See the resulting enhancement <span class="arrow">→</span></a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Lilith Nyx · Computer Science, Southern New Hampshire University · <a href="index.html">Back to self-assessment</a></p>
+</footer>
+
+</body>
+</html>

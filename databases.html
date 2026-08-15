@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databases — Lilith Nyx</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><strong>Lilith Nyx</strong> · CS 499 ePortfolio</a>
+    <div class="nav-links">
+      <a href="index.html">Self-Assessment</a>
+      <a href="software-design.html">Software Design</a>
+      <a href="algorithms.html">Algorithms</a>
+      <a href="databases.html" class="active">Databases</a>
+      <a href="code-review.html">Code Review</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <p class="eyebrow">Category 03 · Databases</p>
+    <h1 class="hero-title">Travlr Getaways: RBAC and Aggregation Pipelines</h1>
+    <p class="hero-dek">The MongoDB data layer beneath Travlr Getaways, moved from a single flat collection to a role-aware layer that does real analytical work in the database.</p>
+    <div class="outcome-tags">
+      <span class="outcome-tag">Well-founded techniques &amp; tools</span>
+      <span class="outcome-tag">Security mindset</span>
+    </div>
+  </div>
+</header>
+
+<div class="diff-ledger" aria-label="Before and after this enhancement">
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Single Trip collection, default index only, no access tiers.<span class="label">Original CS 465 data layer</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>Role field on User (editor/admin), never settable from registration payload.<span class="label">Enhanced data layer</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>No distinction between an anonymous visitor and a logged-in user's access.<span class="label">Original CS 465 data layer</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>requireRole middleware gates trip deletion and reports behind admin; fails closed.<span class="label">Enhanced data layer</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Statistics computed in JavaScript after pulling every document back.<span class="label">Original CS 465 data layer</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>Two aggregation pipelines, incl. a $facet stage, plus a compound index.<span class="label">Enhanced data layer</span></div>
+  </div>
+</div>
+
+<main>
+  <h2>Artifact Description</h2>
+  <p>The artifact is the MongoDB data layer of Travlr Getaways, a full-stack MEAN application originally built in CS 465 that lets a travel company publish trip listings on a public-facing site and manage them through a separate Angular admin app. The data layer includes the Mongoose schemas for trips and users, the database connection module, a JSON-backed seed script, and, as of this milestone, the query and access-control logic layered on top of that data. This is the same underlying codebase enhanced for the Software Design and Engineering category earlier in the term, where JWT authentication and a layered API architecture were added. For this milestone I returned to it specifically to enhance the database layer: the Trip and User schemas, the indexing strategy, and how different classes of users are permitted to query and modify the data.</p>
+
+  <h2>Justification for Inclusion</h2>
+  <p>I selected this artifact for the databases category because the original CS 465 version used MongoDB in only the shallowest way: a single collection, no indexes beyond the default, and no distinction between what a logged-in user could see versus what an anonymous visitor could see. I added a role field to the User schema, constrained to <span class="code-inline">editor</span> or <span class="code-inline">admin</span> by a Mongoose enum, and made sure that role is never settable from the public registration payload, since <span class="code-inline">authService.register</span> only ever reads email, password, and name from the request body. That decision reflects a database-design habit I did not have when I first wrote this schema: thinking about what a malicious client could put in a request body and designing the schema and service layer so data can't be written somewhere it shouldn't be, rather than sanitizing it after the fact. I also added a <span class="code-inline">requireRole</span> middleware that checks the role embedded in the JWT and gates the two most sensitive operations, deleting a trip and viewing the new aggregate reports, behind the admin role, while leaving trip creation and editing open to any authenticated editor.</p>
+  <p>On the query side, I added two aggregation pipelines to the trips service: one that groups every trip by resort and reports trip count, average price, average star rating, and price range per resort, and one that uses a <span class="code-inline">$facet</span> stage to compute a catalog-wide price summary and a count of trips by star rating in a single pass over the collection instead of two separate round trips to the database. I also added a compound index on resort and start date, since the resort-grouped report and any future date-filtered query would otherwise force MongoDB to scan every document as the trip catalog grows.</p>
+
+  <h2>Course Outcomes</h2>
+  <p>This enhancement maps primarily to the outcome about using well-founded and innovative techniques, skills, and tools in computing practices, since aggregation pipelines and schema-level indexing are exactly the kind of tool a working developer is expected to reach for instead of pulling raw data into application code and processing it there. It also maps to the security-mindset outcome, since role-based access control is a textbook example of anticipating an adversarial client and closing off a design flaw, such as client-supplied role escalation, at the data layer rather than patching it later. One adjustment from the original plan: indexing and aggregation were initially scoped as two separate tasks; in practice they turned out to be one connected design decision, since the index only makes sense in light of which fields the reports actually group and sort on.</p>
+
+  <h2>Reflection on the Enhancement Process</h2>
+  <p>This milestone changed how I think about a schema compared to when I first wrote it in CS 465. My first version of the User model was just enough to make login work; who should be allowed to call which endpoint was never a consideration at the time, only whether a request had a valid token. Building the RBAC layer required treating authorization as a data-modeling problem, not just an authentication problem, since the role has to live somewhere durable (the database), travel somewhere verifiable (the JWT), and be checked somewhere consistent (the middleware), or the whole scheme falls apart.</p>
+  <p>The main challenge in this milestone was environmental rather than conceptual: the development container used for this work did not have network access to download a MongoDB server binary, so the pipelines could not be executed against a live database in that environment. I fell back on syntax-checking every changed file and wrote a small standalone test script that mocks the User model to confirm, independent of any live database, that a request body containing <span class="code-inline">"role": "admin"</span> is never read by the registration logic, and that the RBAC middleware correctly allows, rejects, and fails closed under the three cases that matter. Running the pipelines against a live MongoDB Atlas cluster with the actual trips.json data loaded was the last verification step planned before finalizing this enhancement for the ePortfolio.</p>
+
+  <div class="link-row">
+    <a class="pill-link" href="https://github.com/Ha1oFan4Life/cs465-fullstack" target="_blank" rel="noopener">Repository: cs465-fullstack <span class="arrow">→</span></a>
+    <a class="pill-link" href="code-review.html">Code review walkthrough <span class="arrow">→</span></a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Lilith Nyx · Computer Science, Southern New Hampshire University · <a href="index.html">Back to self-assessment</a></p>
+</footer>
+
+</body>
+</html>

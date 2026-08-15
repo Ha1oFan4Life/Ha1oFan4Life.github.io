@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lilith Nyx — CS 499 ePortfolio</title>
+<meta name="description" content="Professional ePortfolio for the SNHU Computer Science capstone: enhanced full-stack, algorithms, and database artifacts.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><strong>Lilith Nyx</strong> · CS 499 ePortfolio</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Self-Assessment</a>
+      <a href="software-design.html">Software Design</a>
+      <a href="algorithms.html">Algorithms</a>
+      <a href="databases.html">Databases</a>
+      <a href="code-review.html">Code Review</a>
+    </div>
+  </div>
+</nav>
+
+<header class="home-hero">
+  <div class="home-hero-inner">
+    <p class="home-eyebrow">Computer Science Capstone · Southern New Hampshire University</p>
+    <h1 class="home-title">Enhancing what I built, not just describing it.</h1>
+    <p class="home-lede">This ePortfolio walks through three artifacts from my CS program, each taken from its original coursework state to a deliberately enhanced version, with the reasoning for every change documented alongside the code.</p>
+  </div>
+</header>
+
+<div class="diff-ledger" aria-label="Overview of enhancements across all three artifacts">
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− original</span>single Q-network, uniform replay, no benchmark<span class="label">CS 370 · Pirate maze agent</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ enhanced</span>Double DQN, prioritized replay, A* benchmark<span class="label">Algorithms &amp; Data Structures</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− original</span>no auth, routes call Mongoose directly<span class="label">CS 465 · Travlr Getaways API</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ enhanced</span>JWT auth, layered controller/service architecture<span class="label">Software Design &amp; Engineering</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− original</span>one collection, no indexes, no access tiers<span class="label">CS 465 · Travlr Getaways data layer</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ enhanced</span>RBAC, two aggregation pipelines, compound index<span class="label">Databases</span></div>
+  </div>
+</div>
+
+<main>
+  <h2>Professional Self-Assessment</h2>
+  <p class="lede">Completing the Computer Science program at SNHU, and building this ePortfolio as its capstone, has sharpened both what I can do and how I talk about what I can do. When I started the program, my plan was narrow: finish the degree and land a full-stack development job. That plan has widened rather than been abandoned. Courses like CS 470 (Cloud Computing), where I built a serverless backend on AWS using Lambda, API Gateway, and DynamoDB, and CS 370 (Current and Emerging Trends), where I tuned a deep Q-learning agent, showed me that cloud infrastructure and applied machine learning were not side interests but areas I want to be evaluated on professionally. My job search now targets full-stack, cloud, and machine learning/AI engineering roles rather than a single lane, and this ePortfolio is built to support that broader target: it shows a full-stack application, a reinforcement-learning agent, and the database and security layer underneath both.</p>
+
+  <h3 class="kicker">Collaborating in a Team Environment</h3>
+  <p>Team-based assignments and peer code reviews earlier in the program required writing about my own code clearly enough that someone unfamiliar with it could follow my reasoning, not just read a diff. That habit carried directly into this capstone. The Milestone One code review for this ePortfolio was scripted and recorded specifically for a manager or peer audience, walking through each artifact's existing functionality, a structured code analysis, and the planned enhancements without assuming deep familiarity with the codebase. Working part time in a customer-facing role while completing this degree reinforced a related skill: adjusting an explanation on the fly for whoever is actually in front of me, rather than delivering the same explanation regardless of audience.</p>
+
+  <h3 class="kicker">Communicating With Stakeholders</h3>
+  <p>The narrative for each artifact in this ePortfolio was written under a deliberate constraint: explain why an enhancement mattered and what it demonstrated in plain language before getting technical. That distinction, between writing for another engineer and writing for a hiring manager or non-technical stakeholder, is one of the skills I have most deliberately practiced in this program, and it is the outcome I still have the most room to grow in.</p>
+
+  <h3 class="kicker">Data Structures and Algorithms</h3>
+  <p>The algorithms enhancement, built on the CS 370 pirate maze agent, replaced a uniformly-sampled replay list with a binary sum-tree implementing Prioritized Experience Replay and converted the target computation to Double DQN. Because both the original and enhanced agents already won every game, win rate alone couldn't show whether the changes helped — so I added an A* search benchmark as a deterministic yardstick, which is what actually exposed the improvement in path efficiency. Choosing the metric that reflects the claim being made, not the easiest metric available, is a habit I intend to carry into professional work.</p>
+
+  <h3 class="kicker">Software Engineering and Database</h3>
+  <p>The software design and databases enhancements, both built on the Travlr Getaways MEAN application, show the same codebase evolving from an unauthenticated, single-collection prototype into a layered, access-controlled system. JWT authentication and a services layer separated HTTP concerns from data-access concerns; role-based access control and two MongoDB aggregation pipelines then moved real analytical work into the database instead of the application layer.</p>
+
+  <h3 class="kicker">Security Mindset</h3>
+  <p>Security runs through both of the Travlr Getaways enhancements as the same discipline applied at two layers: closing an unauthenticated write path at the API layer, and treating authorization as a data-modeling problem — a role that lives in the database, travels in the JWT, and is checked in the middleware — at the data layer.</p>
+
+  <h3 class="kicker">How the Artifacts Fit Together</h3>
+  <p>The three enhancements are deliberately built on two source projects rather than three unrelated ones. Travlr Getaways anchors both software design and databases — the layered API from the first enhancement is the foundation the RBAC and aggregation work in the third enhancement builds on. The CS 370 pirate maze agent anchors algorithms and data structures on its own, since reinforcement learning sits at the intersection of how data is stored and sampled and the search-like process used to act on it. Read together, they're meant to show one range: a full-stack application secured and structured the way a working engineer would, a data layer that enforces its own access rules, and a reinforcement-learning agent improved and benchmarked with the same rigor.</p>
+</main>
+
+<div class="section-divider"><hr></div>
+
+<main class="wide" style="padding-top: 48px;">
+  <h2 style="margin-top:0;">The Artifacts</h2>
+  <div class="card-grid">
+    <a class="artifact-card" href="software-design.html">
+      <span class="num">01 / Software Design &amp; Engineering</span>
+      <h3>Travlr Getaways — Auth &amp; API</h3>
+      <p>JWT authentication and a layered controller/service architecture added to a MEAN-stack booking app that originally had no auth at all.</p>
+      <span class="go">View artifact →</span>
+    </a>
+    <a class="artifact-card" href="algorithms.html">
+      <span class="num">02 / Algorithms &amp; Data Structures</span>
+      <h3>Pirate Maze Agent — Double DQN</h3>
+      <p>Prioritized Experience Replay and Double DQN added to a deep Q-learning agent, benchmarked against A* to prove the improvement.</p>
+      <span class="go">View artifact →</span>
+    </a>
+    <a class="artifact-card" href="databases.html">
+      <span class="num">03 / Databases</span>
+      <h3>Travlr Getaways — RBAC &amp; Aggregation</h3>
+      <p>Role-based access control and two MongoDB aggregation pipelines added to a data layer that previously had no access tiers.</p>
+      <span class="go">View artifact →</span>
+    </a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Lilith Nyx · Computer Science, Southern New Hampshire University · <a href="code-review.html">Code review</a> · <a href="https://github.com/Ha1oFan4Life" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/lilith-nyx" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithms &amp; Data Structures — Lilith Nyx</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><strong>Lilith Nyx</strong> · CS 499 ePortfolio</a>
+    <div class="nav-links">
+      <a href="index.html">Self-Assessment</a>
+      <a href="software-design.html">Software Design</a>
+      <a href="algorithms.html" class="active">Algorithms</a>
+      <a href="databases.html">Databases</a>
+      <a href="code-review.html">Code Review</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <p class="eyebrow">Category 02 · Algorithms and Data Structures</p>
+    <h1 class="hero-title">Pirate Maze Agent: Double DQN + Prioritized Replay</h1>
+    <p class="hero-dek">A deep Q-learning agent from CS 370, enhanced with a smarter replay strategy and a real benchmark to prove the improvement.</p>
+    <div class="outcome-tags">
+      <span class="outcome-tag">Algorithmic design &amp; evaluation</span>
+      <span class="outcome-tag">Well-founded techniques &amp; tools</span>
+    </div>
+  </div>
+</header>
+
+<div class="diff-ledger" aria-label="Before and after this enhancement">
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Flat Python list, sampled uniformly at random. Uniform O(n) scan.<span class="label">Original replay buffer</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>Binary sum-tree, Prioritized Experience Replay. O(log n) sample + update.<span class="label">Enhanced replay buffer</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Single network selects and evaluates the next action (overestimation bias).<span class="label">Original Bellman target</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>Double DQN: online network selects, target network evaluates.<span class="label">Enhanced Bellman target</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Win/lose only — no way to tell if a policy is actually better.<span class="label">Original evaluation</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>A* search (Manhattan heuristic) as a deterministic optimality yardstick.<span class="label">New benchmark module</span></div>
+  </div>
+</div>
+
+<main>
+  <h2>Artifact Description</h2>
+  <p>The artifact for this category is the pirate intelligent agent built in CS 370, contained in <span class="code-inline">Lilith_ProjectTwo.ipynb</span>. The assignment provided a maze environment (<span class="code-inline">TreasureMaze.py</span>) and an experience-replay container (<span class="code-inline">GameExperience.py</span>) already written; the task was to complete the deep Q-learning training loop, <span class="code-inline">qtrain()</span>, so an agent could learn to navigate an 8x8 grid maze to a treasure cell using only trial-and-error reward signals rather than a hard-coded path. The original notebook trains a small feed-forward network as a Q-function using an epsilon-greedy policy, a separate target network for stable Bellman targets, and a replay buffer sampled uniformly at random.</p>
+
+  <h2>Justification for Inclusion and Enhancement</h2>
+  <p>Reinforcement learning sits squarely at the intersection of algorithms and data structures: the agent's behavior is defined entirely by how state, action, and reward data is stored and sampled, and by the search-like decision process it uses to pick an action at each step. I enhanced the original artifact in three ways. First, I replaced the flat list with a binary sum-tree implementing Prioritized Experience Replay (PER), so transitions are sampled with probability proportional to their TD-error and both sampling and priority updates run in O(log n) time rather than a uniform O(n) scan (Schaul et al., 2016). Second, I converted the target computation to Double DQN, which selects the next action with the online network and evaluates it with the target network, correcting the overestimation bias a single max-over-target-network operator introduces (van Hasselt et al., 2016). Third, I added a new module, <span class="code-inline">astar_benchmark.py</span>, that runs A* search with a Manhattan-distance heuristic from every free cell to the treasure (Hart et al., 1968) — a deterministic yardstick to measure the trained agent's own path length against.</p>
+
+  <p>This benchmark mattered because both the original and enhanced agents reach a 100% win rate, so win/lose alone shows no difference between them. Running the identical benchmark against both versions gave the following results:</p>
+
+  <table class="metrics">
+    <caption>Original DQN vs. enhanced (Double DQN + PER)</caption>
+    <thead>
+      <tr><th>Metric</th><th>Original DQN</th><th>Enhanced</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Epoch of first 100% win rate</td><td>284</td><td>598</td></tr>
+      <tr><td>Wall-clock training time</td><td>4.4 min</td><td>10.1 min</td></tr>
+      <tr><td>A* benchmark win rate (50 free cells)</td><td>100%</td><td>100%</td></tr>
+      <tr><td>A* mean optimality ratio</td><td>1.060</td><td>1.020</td></tr>
+    </tbody>
+  </table>
+
+  <p>The enhanced agent's paths average about 2.0% longer than A*'s optimal length, down from 6.0% in the original version — a measurably more efficient policy, not just a differently-trained one that still happens to win. That improvement came at the cost of roughly twice the wall-clock training time: prioritized sampling spends early steps on the transitions the network currently gets most wrong instead of a uniform mix, and Double DQN's less optimistic targets take more updates to become confident.</p>
+
+  <h2>Course Outcomes</h2>
+  <p>Building the sum-tree, the Double DQN target logic, and the A* baseline required reasoning explicitly about time complexity and about the trade-off between sample efficiency and training stability, satisfying the outcome of designing and evaluating computing solutions using algorithmic principles while managing design trade-offs. I also touched the outcome around well-founded and innovative techniques, since PER and Double DQN are both established reinforcement-learning techniques I had not previously implemented myself. One update to my original plan: I had not planned to build a second baseline algorithm (A*) purely to evaluate the first; that idea came from realizing partway through that a win-rate metric alone would not demonstrate any actual improvement.</p>
+
+  <h2>Reflection</h2>
+  <p>The hardest part of this enhancement was not implementing Double DQN or PER individually — both are well documented — but getting them to interact correctly with the existing <span class="code-inline">GameExperience</span> interface without breaking the parts of the original training loop I wanted to keep, like the epsilon decay schedule and target-network sync cadence. Running an actual before-and-after comparison, rather than assuming the enhancement helped, was a useful discipline: it would have been easy to report the enhanced version's win rate and call it a success, and only the A* benchmark exposed that both versions already won every game, and that the real improvement was in path efficiency. That is a habit I want to carry into professional work: measuring the metric that actually reflects the claim I am making, not just the easiest metric available.</p>
+
+  <div class="link-row">
+    <a class="pill-link" href="https://github.com/Ha1oFan4Life/Current-Emerging-Trends-in-CS-2026" target="_blank" rel="noopener">Repository: Current-Emerging-Trends-in-CS-2026 <span class="arrow">→</span></a>
+    <a class="pill-link" href="code-review.html">Code review walkthrough <span class="arrow">→</span></a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Lilith Nyx · Computer Science, Southern New Hampshire University · <a href="index.html">Back to self-assessment</a></p>
+</footer>
+
+</body>
+</html>

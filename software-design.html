@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Design &amp; Engineering — Lilith Nyx</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><strong>Lilith Nyx</strong> · CS 499 ePortfolio</a>
+    <div class="nav-links">
+      <a href="index.html">Self-Assessment</a>
+      <a href="software-design.html" class="active">Software Design</a>
+      <a href="algorithms.html">Algorithms</a>
+      <a href="databases.html">Databases</a>
+      <a href="code-review.html">Code Review</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <p class="eyebrow">Category 01 · Software Design and Engineering</p>
+    <h1 class="hero-title">Travlr Getaways: JWT Authentication and a Layered API</h1>
+    <p class="hero-dek">A full-stack MEAN application originally built for CS 465, enhanced from a fully open API to an authenticated, service-layered architecture.</p>
+    <div class="outcome-tags">
+      <span class="outcome-tag">Well-founded techniques &amp; tools</span>
+      <span class="outcome-tag">Security mindset</span>
+    </div>
+  </div>
+</header>
+
+<div class="diff-ledger" aria-label="Before and after this enhancement">
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Every /api/trips route accepted requests with no authentication — including create, edit, and delete.<span class="label">Original CS 465 artifact</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>Bcrypt-hashed users, JWT issuance/verification, and middleware that rejects unauthenticated writes.<span class="label">Enhanced artifact</span></div>
+  </div>
+  <div class="diff-row">
+    <div class="diff-cell rem"><span class="tag">− before</span>Controllers called Mongoose directly, mixing HTTP concerns with data-access logic.<span class="label">Original CS 465 artifact</span></div>
+    <div class="diff-arrow">→</div>
+    <div class="diff-cell add"><span class="tag">+ after</span>tripsService.js / authService.js own all Mongoose interaction; controllers are a thin HTTP layer.<span class="label">Enhanced artifact</span></div>
+  </div>
+</div>
+
+<main>
+  <h2>Artifact Description</h2>
+  <p>The artifact enhanced for this milestone is Travlr Getaways, a full-stack MEAN application (MongoDB, Express, Angular, Node.js) originally built for CS 465: Full Stack Development I. The application is a travel-booking site consisting of a public-facing customer site rendered with Express and Handlebars, a REST API built with Express and Mongoose, and a separate Angular single-page application that serves as the administrative interface for managing trip listings. The original artifact was created in 2025 as the final project for CS 465 and included working CRUD functionality for trips but no authentication of any kind, so every API endpoint, including the ones that create, modify, and delete data, was open to any caller.</p>
+
+  <h2>Justification for Inclusion</h2>
+  <p>I selected Travlr Getaways for the Software Design and Engineering category because it is a complete full-stack application with a real client-server boundary, which gave me room to demonstrate both back-end architectural decisions and their effect on a live front-end client. The most glaring gap in the original artifact was security: the admin API had no concept of an authenticated user, so anyone who discovered the API base URL could add, edit, or delete trips directly, bypassing the Angular admin app entirely. Enhancing that gap let me show two skills at once: implementing authentication correctly (password hashing, token issuance, token verification) and reorganizing the codebase into layers so that security and business logic did not stay tangled inside HTTP route handlers.</p>
+  <p>The enhancement introduced JSON Web Token (JWT) authentication from scratch, since the original artifact predates any auth module. I added a User model with bcrypt-hashed passwords, an authentication service that issues and verifies tokens, and Express middleware that rejects any request to a write endpoint (POST, PUT, DELETE on <span class="code-inline">/api/trips</span>) that does not carry a valid Bearer token. Read endpoints remain public so the customer-facing site keeps working without a login. On the Angular side, I added a login form, an AuthService that stores the issued token, an HTTP interceptor that automatically attaches it to outgoing requests, and a route guard that redirects unauthenticated users away from the add-trip and edit-trip forms.</p>
+  <p>Alongside authentication, I refactored the API into a layered architecture. I introduced a services layer (<span class="code-inline">tripsService.js</span> and <span class="code-inline">authService.js</span>) that owns all Mongoose interaction and business rules, so controllers are now a thin translation layer between HTTP and the service functions. This separation makes the data-access logic reusable and independently testable, and keeps the authentication rules defined in exactly one place rather than duplicated across route handlers.</p>
+
+  <h2>Course Outcomes Coverage</h2>
+  <p>This enhancement demonstrates substantial progress toward two program outcomes in particular. It supports the outcome concerning well-founded and innovative techniques, skills, and tools in computing practices, since implementing JWT authentication, bcrypt password hashing, and a services/controllers/middleware layering pattern reflects current, industry-standard practice for securing a REST API rather than an ad hoc solution. It also directly supports the security-mindset outcome, since the core purpose of the enhancement was identifying an unprotected attack surface and closing it with a defense that anticipates the specific exploit of an unauthorized client calling the API directly. Relative to my Module One plan, the scope stayed the same; the one addition was extending the enhancement into the Angular admin app (login form, interceptor, route guard) rather than stopping at the Express API.</p>
+
+  <h2>Reflection</h2>
+  <p>The most instructive part of this enhancement was deciding where responsibilities belonged once authentication entered the picture. It would have been faster to check the JWT directly inside each trips controller function, but that would have scattered security logic across every route and made it easy to forget on a future endpoint. Pulling verification into a single middleware function, and pulling data access into a dedicated service layer, took more up-front structuring but made the system easier to reason about: a new protected route just needs one line adding the middleware, and a new business rule for trips only needs to be written once in the service layer.</p>
+  <p>The main challenge was making sure the Angular admin app and the Express API stayed in sync without a live database available in every environment I tested in. I addressed this by writing an automated check that exercised registration, duplicate-email rejection, login with correct and incorrect credentials, and both unauthenticated and authenticated trip creation, which caught a mismatch early between the status codes the middleware returned and what the login form expected.</p>
+
+  <div class="link-row">
+    <a class="pill-link" href="https://github.com/Ha1oFan4Life/cs465-fullstack" target="_blank" rel="noopener">Repository: cs465-fullstack <span class="arrow">→</span></a>
+    <a class="pill-link" href="code-review.html">Code review walkthrough <span class="arrow">→</span></a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Lilith Nyx · Computer Science, Southern New Hampshire University · <a href="index.html">Back to self-assessment</a></p>
+</footer>
+
+</body>
+</html>
